@@ -73,6 +73,9 @@ export const dict = {
     rabat: "الرباط",
     temara: "تمارة",
     casablanca: "الدار البيضاء",
+    downloadOrder: "تحميل الطلب",
+    printOrder: "طباعة الطلب",
+    orderSummary: "ملخص الطلب",
   },
   fr: {
     siteName: "Maktaba Livraison",
@@ -139,6 +142,9 @@ export const dict = {
     rabat: "Rabat",
     temara: "Témara",
     casablanca: "Casablanca",
+    downloadOrder: "Télécharger la commande",
+    printOrder: "Imprimer la commande",
+    orderSummary: "Résumé de la commande",
   },
 } as const;
 

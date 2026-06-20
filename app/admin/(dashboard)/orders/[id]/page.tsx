@@ -3,8 +3,9 @@ import { getLocale } from "@/lib/locale";
 import { t } from "@/lib/i18n";
 import { requireAdmin } from "@/lib/auth/dal";
 import { getAdminClient } from "@/lib/supabase/admin";
-import { formatMAD, formatDate } from "@/lib/format";
+import { formatDate } from "@/lib/format";
 import { OrderDetail } from "./order-detail";
+import { DownloadOrderButton } from "./download-order";
 
 export default async function OrderPage({
   params,
@@ -17,17 +18,13 @@ export default async function OrderPage({
 
   const { data: order } = await getAdminClient()
     .from("orders")
-    .select(
-      "*, cities(name_fr, name_ar)"
-    )
+    .select("*, cities(name_fr, name_ar)")
     .eq("id", id)
     .single();
 
   if (!order) notFound();
 
-  const city = Array.isArray(order.cities)
-    ? order.cities[0]
-    : order.cities;
+  const city = Array.isArray(order.cities) ? order.cities[0] : order.cities;
   const cityName = locale === "ar" ? city?.name_ar : city?.name_fr;
 
   let imageUrl: string | null = null;
@@ -38,11 +35,28 @@ export default async function OrderPage({
     imageUrl = data?.signedUrl || null;
   }
 
+  const orderData = {
+    ref: order.ref,
+    customerName: order.customer_name,
+    phone: order.phone,
+    cityName: cityName || "",
+    address: order.address,
+    schoolName: order.school_name,
+    schoolLevel: order.school_level,
+    notes: order.notes,
+    deliveryFee: order.delivery_fee,
+    createdAt: order.created_at,
+    imageUrl,
+  };
+
   return (
     <div>
-      <h3 className="mb-6 text-lg font-semibold text-gray-700">
-        {t(locale, "orderDetail")} #{order.ref}
-      </h3>
+      <div className="mb-6 flex items-center justify-between">
+        <h3 className="text-lg font-semibold text-gray-700">
+          {t(locale, "orderDetail")} #{order.ref}
+        </h3>
+        <DownloadOrderButton order={orderData} />
+      </div>
 
       <div className="space-y-6">
         {/* Info client */}
@@ -97,13 +111,11 @@ export default async function OrderPage({
           </section>
         )}
 
-        {/* Prix + Statut (interactive) */}
+        {/* Statut */}
         <OrderDetail
           orderId={order.id}
           currentStatus={order.status}
-          currentSuppliesAmount={order.supplies_amount}
           deliveryFee={order.delivery_fee}
-          totalAmount={order.total_amount}
         />
       </div>
     </div>

@@ -1,24 +1,17 @@
 import { getLocale } from "@/lib/locale";
 import { t } from "@/lib/i18n";
+import { createClient } from "@/lib/supabase/server";
 import { OrderForm } from "@/components/order-form";
-
-async function getCities() {
-  try {
-    const { getAdminClient } = await import("@/lib/supabase/admin");
-    const { data } = await getAdminClient()
-      .from("cities")
-      .select("id, slug, name_fr, name_ar, delivery_fee")
-      .eq("active", true)
-      .order("delivery_fee", { ascending: true });
-    return data || [];
-  } catch {
-    return [];
-  }
-}
 
 export default async function HomePage() {
   const locale = await getLocale();
-  const cities = await getCities();
+
+  const supabase = await createClient();
+  const { data: cities } = await supabase
+    .from("cities")
+    .select("id, slug, name_fr, name_ar, delivery_fee")
+    .eq("active", true)
+    .order("delivery_fee", { ascending: true });
 
   return (
     <div>
@@ -36,7 +29,7 @@ export default async function HomePage() {
         </div>
       </section>
 
-      <OrderForm cities={cities} />
+      <OrderForm cities={cities || []} />
     </div>
   );
 }

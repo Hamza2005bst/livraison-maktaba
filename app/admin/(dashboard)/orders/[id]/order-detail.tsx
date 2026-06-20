@@ -3,7 +3,7 @@
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { useT } from "@/components/locale-provider";
-import { setStatus, setSuppliesAmount } from "./actions";
+import { setStatus } from "./actions";
 
 const STATUSES = ["new", "preparing", "ready", "delivered"] as const;
 
@@ -24,23 +24,16 @@ const statusColor: Record<string, string> = {
 export function OrderDetail({
   orderId,
   currentStatus,
-  currentSuppliesAmount,
   deliveryFee,
-  totalAmount,
 }: {
   orderId: string;
   currentStatus: string;
-  currentSuppliesAmount: number | null;
   deliveryFee: number;
-  totalAmount: number;
 }) {
   const { t } = useT();
   const router = useRouter();
 
   const [status, setStatusLocal] = useState(currentStatus);
-  const [amount, setAmount] = useState(
-    currentSuppliesAmount?.toString() || ""
-  );
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState("");
 
@@ -57,27 +50,6 @@ export function OrderDetail({
     setSaving(false);
   }
 
-  async function handleSaveAmount() {
-    const num = parseFloat(amount);
-    if (isNaN(num) || num < 0) {
-      setError(t("required"));
-      return;
-    }
-    setSaving(true);
-    setError("");
-    const result = await setSuppliesAmount(orderId, num);
-    if (result.ok) {
-      router.refresh();
-    } else {
-      setError(t(result.error as Parameters<typeof t>[0]));
-    }
-    setSaving(false);
-  }
-
-  const computedTotal =
-    (amount && !isNaN(parseFloat(amount)) ? parseFloat(amount) : 0) +
-    deliveryFee;
-
   return (
     <section className="space-y-4 rounded-lg border border-gray-200 bg-white p-4">
       {error && (
@@ -86,57 +58,13 @@ export function OrderDetail({
         </div>
       )}
 
-      {/* Montants */}
-      <div>
-        <p className="mb-2 text-sm font-medium text-gray-700">
-          {t("setPrice")}
-        </p>
-        <div className="flex items-end gap-2">
-          <label className="flex-1">
-            <span className="mb-1 block text-xs text-gray-500">
-              {t("suppliesPrice")} ({t("mad")})
-            </span>
-            <input
-              type="number"
-              min="0"
-              step="0.01"
-              value={amount}
-              onChange={(e) => setAmount(e.target.value)}
-              dir="ltr"
-              className="input"
-            />
-          </label>
-          <button
-            onClick={handleSaveAmount}
-            disabled={saving}
-            className="rounded-lg bg-emerald-700 px-4 py-2.5 text-sm font-medium text-white transition-colors hover:bg-emerald-800 disabled:opacity-50"
-          >
-            {t("save")}
-          </button>
-        </div>
-
-        <div className="mt-3 rounded-md bg-gray-50 p-3 text-sm">
-          <div className="flex justify-between">
-            <span>{t("suppliesPrice")}</span>
-            <span>
-              {amount && !isNaN(parseFloat(amount))
-                ? `${parseFloat(amount).toFixed(2)} ${t("mad")}`
-                : t("toBeDetermined")}
-            </span>
-          </div>
-          <div className="mt-1 flex justify-between">
-            <span>{t("deliveryFee")}</span>
-            <span>
-              {deliveryFee.toFixed(2)} {t("mad")}
-            </span>
-          </div>
-          <hr className="my-2 border-gray-200" />
-          <div className="flex justify-between font-bold">
-            <span>{t("total")}</span>
-            <span>
-              {computedTotal.toFixed(2)} {t("mad")}
-            </span>
-          </div>
+      {/* Frais de livraison */}
+      <div className="rounded-md bg-gray-50 p-3 text-sm">
+        <div className="flex justify-between font-medium">
+          <span>{t("deliveryFee")}</span>
+          <span>
+            {deliveryFee.toFixed(2)} {t("mad")}
+          </span>
         </div>
       </div>
 
