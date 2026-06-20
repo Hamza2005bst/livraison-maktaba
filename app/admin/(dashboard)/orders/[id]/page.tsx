@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { notFound } from "next/navigation";
 import { getLocale } from "@/lib/locale";
 import { t } from "@/lib/i18n";
@@ -51,11 +52,22 @@ export default async function OrderPage({
 
   return (
     <div>
-      <div className="mb-6 flex items-center justify-between">
-        <h3 className="text-lg font-semibold text-gray-700">
-          {t(locale, "orderDetail")} #{order.ref}
-        </h3>
-        <DownloadOrderButton order={orderData} />
+      <div className="mb-6 space-y-3">
+        <Link
+          href="/admin"
+          className="inline-flex items-center gap-1 text-sm text-emerald-700 transition-colors hover:text-emerald-900"
+        >
+          <svg className="h-4 w-4 rtl:rotate-180" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
+            <path strokeLinecap="round" strokeLinejoin="round" d="M15 19l-7-7 7-7" />
+          </svg>
+          {t(locale, "back")}
+        </Link>
+        <div className="flex items-center justify-between">
+          <h3 className="text-lg font-semibold text-gray-700">
+            {t(locale, "orderDetail")} #{order.ref}
+          </h3>
+          <DownloadOrderButton order={orderData} />
+        </div>
       </div>
 
       <div className="space-y-6">
