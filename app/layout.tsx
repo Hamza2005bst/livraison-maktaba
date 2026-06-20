@@ -1,4 +1,4 @@
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 import { Cairo } from "next/font/google";
 import { getLocale } from "@/lib/locale";
 import { getDir, t } from "@/lib/i18n";
@@ -12,11 +12,22 @@ const cairo = Cairo({
   variable: "--font-cairo",
 });
 
+export const viewport: Viewport = {
+  width: "device-width",
+  initialScale: 1,
+  themeColor: "#047857",
+};
+
 export async function generateMetadata(): Promise<Metadata> {
   const locale = await getLocale();
   return {
     title: t(locale, "siteName"),
     description: t(locale, "siteTagline"),
+    openGraph: {
+      title: t(locale, "siteName"),
+      description: t(locale, "siteTagline"),
+      type: "website",
+    },
   };
 }
 
@@ -34,6 +45,9 @@ export default async function RootLayout({
         <LocaleProvider locale={locale}>
           <Header locale={locale} />
           <main>{children}</main>
+          <footer className="border-t border-gray-200 py-6 text-center text-xs text-gray-400">
+            © {new Date().getFullYear()} {t(locale, "siteName")}
+          </footer>
         </LocaleProvider>
       </body>
     </html>
